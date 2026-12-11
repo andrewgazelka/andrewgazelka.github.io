@@ -6,7 +6,7 @@
 
 <Meta
   title="Andrew Gazelka"
-  description="Andrew Gazelka. Do less, deeply. Building ix in San Francisco. Papers."
+  description="Papers by Andrew Gazelka."
   path="/"
   image="/og/home.jpg"
   imageAlt="Andrew Gazelka, over a rendered black hole lensing a starfield."
@@ -17,8 +17,6 @@
 <main class="home">
   <header>
     <h1>Andrew Gazelka</h1>
-    <p class="muted">Do less, deeply.</p>
-    <p>Building <a href="https://ix.dev">ix</a> in San Francisco.</p>
   </header>
 
   <section id="papers">
