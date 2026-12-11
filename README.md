@@ -7,6 +7,10 @@ SvelteKit (Svelte 5, TypeScript) prerendered to static files with `adapter-stati
 
 ## Adding a paper
 
+From Typst source: `python3 scripts/typst-paper.py paper.typ /tmp/body.html /tmp/abstract.html` drafts the page body
+(headings, premise cards, propositions, theorem, objections, citations, cross-references, math, smart quotes) and
+marks figures and tables to build by hand. It only reads the `.typ` file. Paste the draft into the page and review it.
+
 1. Add an entry to `src/lib/papers.ts` (newest first). The home page lists it from there.
 2. Put its references in `src/lib/<slug>/refs.ts` (shape: `Ref` in `src/lib/components/ref.ts`).
 3. Write `src/routes/papers/<slug>/+page.svelte`, copying `silent-equilibrium`: it sets the refs context, then uses
