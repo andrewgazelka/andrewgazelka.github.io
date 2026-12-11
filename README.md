@@ -1,3 +1,5 @@
-# Andrew Gazelka's Blog
+# andrewgazelka.github.io
 
-Feel free to PR if you disagree with anything. One can only learn by finding where they are wrong. :)
+Plain static site. Everything served lives in `public/`; pushing to `main` deploys it to GitHub Pages via `.github/workflows/pages.yml`. No build step.
+
+Preview locally: `bunx serve public`
