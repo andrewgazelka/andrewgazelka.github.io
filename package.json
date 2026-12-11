@@ -1,0 +1,21 @@
+{
+  "name": "andrewgazelka.github.io",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.60.2",
+    "typescript": "^7.1.1-rc",
+    "vite": "^8.4.2"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
