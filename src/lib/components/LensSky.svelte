@@ -4,20 +4,16 @@
    * Each pixel is ray-traced back through the point-mass lens equation,
    *   β = θ − θ_E² θ / |θ|²,
    * so background stars passing behind the hole stretch into arcs and Einstein rings.
-   * The lens eases toward the pointer. Static frame under prefers-reduced-motion.
+   * The lens follows the pointer (see ShaderCanvas).
    */
-  let canvas: HTMLCanvasElement;
-
-  const VERT = `#version 300 es
-in vec2 p;
-void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
+  import ShaderCanvas from './ShaderCanvas.svelte';
 
   const FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uRes;
 uniform float uDpr;
-uniform vec2 uLens;
-uniform float uRE;
+uniform vec2 uPointer;
+uniform float uScale;
 uniform float uTime;
 uniform float uNarrow;
 out vec4 outColor;
@@ -81,9 +77,10 @@ vec3 sky(vec2 s, vec2 view) {
 }
 
 void main() {
+  float uRE = clamp(uScale * .22, 64., 170.);
   vec2 view = uRes / uDpr;
   vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
-  vec2 th = frag - uLens;
+  vec2 th = frag - uPointer;
   float r2 = max(dot(th, th), 1e-3);
   float r = sqrt(r2);
   vec2 s = frag - uRE * uRE * th / r2 + vec2(uTime * 4.5, uTime * 1.1);
@@ -108,128 +105,7 @@ void main() {
   outColor = vec4(col, 1.);
 }`;
 
-  $effect(() => {
-    const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
-    if (!gl) return;
-
-    const compile = (type: number, src: string) => {
-      const sh = gl.createShader(type)!;
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) ?? 'shader');
-      return sh;
-    };
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-    const u = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = u('uRes'), uDpr = u('uDpr'), uLens = u('uLens'), uRE = u('uRE'), uTime = u('uTime'), uNarrow = u('uNarrow');
-
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, dpr = 1;
-    let lens = { x: 0, y: 0 };
-    let target: { x: number; y: number } | null = null;
-    const home = () => (w >= 860 ? { x: w * 0.73, y: h * 0.44 } : { x: w * 0.64, y: h * 0.28 });
-
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      w = r.width;
-      h = r.height;
-      // Cap the pixel count so large screens stay smooth.
-      dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3_200_000 / Math.max(1, w * h)));
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      if (!target) lens = home();
-      if (still) frame(0);
-    };
-
-    const t0 = performance.now();
-    let raf = 0;
-    let onscreen = true;
-
-    function frame(now: number) {
-      const t = still ? 12 : (now - t0) / 1000;
-      const base = home();
-      const goal = target ?? { x: base.x + Math.sin(t * 0.13) * 14, y: base.y + Math.cos(t * 0.17) * 9 };
-      lens.x += (goal.x - lens.x) * 0.045;
-      lens.y += (goal.y - lens.y) * 0.045;
-      if (still) lens = base;
-      gl!.uniform2f(uRes, canvas.width, canvas.height);
-      gl!.uniform1f(uDpr, dpr);
-      gl!.uniform2f(uLens, lens.x, lens.y);
-      gl!.uniform1f(uRE, Math.max(64, Math.min(170, Math.min(w, h) * 0.22)));
-      gl!.uniform1f(uTime, t);
-      gl!.uniform1f(uNarrow, w >= 860 ? 0 : 1);
-      gl!.drawArrays(gl!.TRIANGLES, 0, 3);
-    }
-
-    const loop = (now: number) => {
-      frame(now);
-      if (onscreen && !document.hidden) raf = requestAnimationFrame(loop);
-    };
-    const start = () => {
-      cancelAnimationFrame(raf);
-      if (!still && onscreen && !document.hidden) raf = requestAnimationFrame(loop);
-    };
-
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-    resize();
-
-    const io = new IntersectionObserver(([e]) => {
-      onscreen = e.isIntersecting;
-      start();
-    });
-    io.observe(canvas);
-    document.addEventListener('visibilitychange', start);
-
-    const host = canvas.parentElement!;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' || still) return;
-      const r = canvas.getBoundingClientRect();
-      target = { x: e.clientX - r.left, y: e.clientY - r.top };
-    };
-    const leave = () => (target = null);
-    host.addEventListener('pointermove', move);
-    host.addEventListener('pointerleave', leave);
-
-    canvas.classList.add('live');
-    start();
-
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      document.removeEventListener('visibilitychange', start);
-      host.removeEventListener('pointermove', move);
-      host.removeEventListener('pointerleave', leave);
-    };
-  });
+  const home = (w: number, h: number) => (w >= 860 ? { x: w * 0.73, y: h * 0.44 } : { x: w * 0.64, y: h * 0.28 });
 </script>
 
-<canvas bind:this={canvas} aria-hidden="true"></canvas>
-
-<style>
-  canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-  }
-  canvas:global(.live) {
-    opacity: 1;
-  }
-</style>
+<ShaderCanvas frag={FRAG} {home} />

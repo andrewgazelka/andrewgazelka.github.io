@@ -196,12 +196,12 @@ h3.h { font-size: 1.12rem; margin: 2.8rem 0 0.85rem; }
 }
 .qed { float: right; margin-left: 1rem; color: var(--muted); font-size: 0.9em; }
 
-a.xref, .cite > a { color: var(--accent); text-decoration: none; }
-a.xref:hover, .cite > a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+a.xref, .cite a { color: var(--accent); text-decoration: none; }
+a.xref:hover, .cite a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .paper :is(.xref, .cite) { font-variant-numeric: lining-nums; }
 
 /* ---------- Citations ---------- */
-.cite { position: relative; }
+.cite-item { position: relative; }
 .cite-card {
   position: absolute;
   left: 50%;
@@ -231,7 +231,7 @@ a.xref:hover, .cite > a:hover { text-decoration: underline; text-decoration-thic
 }
 @media (hover: none) { .cite-card { display: none; } }
 @media (hover: hover) {
-  .cite:hover .cite-card, .cite:focus-within .cite-card {
+  .cite-item:hover .cite-card, .cite-item:focus-within .cite-card {
     opacity: 1;
     visibility: visible;
     transform: translate(-50%, 0);
@@ -455,4 +455,55 @@ th.num, td.num { text-align: right; white-space: nowrap; }
   a { text-decoration: none; }
   .axiom, .prop .claim, .theorem, figure, .critique { break-inside: avoid; }
   .h { break-after: avoid; }
+}
+
+/* ---------- Experience as Ground: blood-red theme ---------- */
+.theme-ember { --accent: #a3262a; }
+@media (prefers-color-scheme: dark) {
+  .theme-ember { --accent: #ee8a7d; }
+}
+.theme-ember .cover { background: radial-gradient(120% 90% at 70% 40%, #2a0a0d 0%, #070506 62%); }
+/* Theorem mark: the concentric rings of care, Ring 0 at the centre. */
+.theme-ember .theorem-mark {
+  width: 46px;
+  height: 46px;
+  background:
+    radial-gradient(circle, var(--accent) 0 5px, transparent 5.6px),
+    repeating-radial-gradient(circle, transparent 0 7.4px, color-mix(in oklab, var(--accent) 45%, transparent) 7.4px 8.4px, transparent 8.4px 11px);
+  box-shadow: none;
+}
+.premises .axiom-n { font-size: 3.4rem; }
+
+/* Table 1: aches that deepen vs. states that collapse. */
+.valence td.good { color: var(--fg); }
+.valence td.bad { color: var(--fg); background: color-mix(in oklab, var(--bad) 7%, transparent); }
+.valence thead th:nth-child(2) { color: var(--accent); }
+.valence thead th:nth-child(3) { color: var(--bad); }
+
+/* Table 2: rings of care. */
+.rings th[scope='row'] { white-space: nowrap; font-weight: 650; }
+.ring-cell { display: flex; align-items: center; gap: 0.6rem; }
+.rings td, .rings th[scope='row'] { padding: 0.7rem 0.75rem; vertical-align: middle; }
+.ring-n { color: var(--accent); font-variant-numeric: lining-nums; margin-right: 0.2rem; }
+
+/* Narrow screens: each row becomes a small card with labelled fields instead of scrolling sideways. */
+@media (max-width: 640px) {
+  :is(.rings, .valence) thead { display: none; }
+  :is(.rings, .valence) tr { display: block; padding: 0.85rem 0 0.9rem; border-bottom: 1px solid var(--rule); }
+  :is(.rings, .valence) tbody tr:last-child { border-bottom: 0; }
+  :is(.rings, .valence) :is(td, th[scope='row']) { display: block; padding: 0.2rem 0; border: 0; background: none; }
+  :is(.rings, .valence) th[scope='row'] { margin-bottom: 0.3rem; font-size: 0.95rem; }
+  :is(.rings, .valence) td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.66rem;
+    font-weight: 650;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .valence td[data-label^='High']::before { color: var(--accent); }
+  .valence td[data-label^='Collapsed']::before { color: var(--bad); }
+  .valence td.bad { background: none; }
+  :is(.rings, .valence) { border-top: 1px solid var(--rule-strong); }
 }

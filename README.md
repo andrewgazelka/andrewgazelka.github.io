@@ -20,8 +20,15 @@ Build-time typesetting (`src/lib/paper-preprocess.ts`, only for files under `src
 `$tex$` and `$$tex$$` become KaTeX HTML (no math JS shipped), and runs of capitals (ASI, METI) become `<abbr>` set in
 small caps. Do not put `=>` inside a tag's attributes in paper pages: the small-caps pass splits on `>`.
 
-The cover (`src/lib/components/LensSky.svelte`) is a WebGL2 shader: a point-mass gravitational lens over a procedural
-sky, following the cursor. Without WebGL the CSS gradient and scrim remain.
+Covers are WebGL2 fragment shaders on `src/lib/components/ShaderCanvas.svelte`, which supplies size, time and an
+eased pointer, and pauses offscreen. `LensSky` (a gravitational lens over a procedural sky) covers The Silent Equilibrium;
+`ExperienceField` (a red domain-warped field with contour lines, vivid where the pointer rests) covers Experience as
+Ground. A new paper can reuse one or add its own; `src/routes/og/[slug]/+page.svelte` picks the cover for share images.
+Without WebGL the CSS gradient and scrim remain.
+
+Per-paper colour: wrap the page in a class that overrides `--accent` (see `.theme-ember` in `paper.css`).
+`Cite k="a b"` renders a grouped citation, `Cite k="a" prose` renders "Author (year)". `Axiom` takes `kicker` for
+premises that are not called axioms, and `Objection` takes a `head` snippet for headings with markup.
 
 Checking the look: headless `chrome --screenshot` catches the cover mid fade-in and cannot go below ~500px wide; use
 Playwright (`bun add --no-save playwright`, `chromium.launch({ channel: 'chrome' })`, wait ~2s) for real renders,

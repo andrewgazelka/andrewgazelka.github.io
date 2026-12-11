@@ -7,9 +7,9 @@ export const ssr = false;
 
 export function load({ params }) {
   if (params.slug === 'home') {
-    return { kicker: 'andrewgazelka.github.io', title: 'Andrew Gazelka', subtitle: 'Do less, deeply.', byline: '' };
+    return { slug: 'home', kicker: 'andrewgazelka.github.io', title: 'Andrew Gazelka', subtitle: 'Do less, deeply.', byline: '' };
   }
   const p = papers.find((p) => p.slug === params.slug);
   if (!p) error(404);
-  return { kicker: 'Paper', title: p.title, subtitle: p.subtitle, byline: p.authors.join(', ') };
+  return { slug: p.slug, kicker: 'Paper', title: p.title, subtitle: p.subtitle, byline: p.authors.join(', ') };
 }

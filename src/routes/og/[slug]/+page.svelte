@@ -1,10 +1,13 @@
 <script lang="ts">
   import LensSky from '#lib/components/LensSky.svelte';
+  import ExperienceField from '#lib/components/ExperienceField.svelte';
   let { data } = $props();
+  // Each paper's share image uses that paper's cover.
+  const Cover = $derived(data.slug === 'experience-as-ground' ? ExperienceField : LensSky);
 </script>
 
 <div class="og">
-  <LensSky />
+  <Cover />
   <div class="text">
     <div class="kicker">{data.kicker}</div>
     <h1>{data.title}</h1>
