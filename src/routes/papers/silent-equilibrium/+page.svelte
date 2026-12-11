@@ -15,12 +15,14 @@
   import Objection from '#lib/components/Objection.svelte';
   import Toc from '#lib/components/Toc.svelte';
   import Nav from '#lib/components/Nav.svelte';
+  import Meta from '#lib/components/Meta.svelte';
+  import { SITE } from '#lib/site.ts';
   import RefText from '#lib/components/RefText.svelte';
   import CopyButton from '#lib/components/CopyButton.svelte';
 
   setContext(REFS_CONTEXT, refs);
   const paper = papers.find((p) => p.slug === 'silent-equilibrium')!;
-  const url = `https://andrewgazelka.github.io/papers/${paper.slug}/`;
+  const url = `${SITE}/papers/${paper.slug}/`;
 
   const toc: TocItem[] = [
     { id: 'abstract', title: 'Abstract' },
@@ -110,15 +112,17 @@
   });
 </script>
 
+<Meta
+  title="{paper.title} · Andrew Gazelka"
+  shareTitle={paper.title}
+  description="What physical form does a mature technological civilization assume under the known laws of physics and rational decision theory? Reversibility unifies alignment, thermodynamics and strategy, and predicts a silent sky."
+  path="/papers/{paper.slug}/"
+  image="/og/{paper.slug}.jpg"
+  imageAlt="{paper.title}: {paper.subtitle}. Title over a rendered black hole lensing a starfield."
+  type="article"
+/>
+
 <svelte:head>
-  <title>{paper.title} · Andrew Gazelka</title>
-  <meta name="description" content="What physical form does a mature technological civilization assume under the known laws of physics and rational decision theory? Reversibility unifies alignment, thermodynamics and strategy, and predicts a silent sky." />
-  <link rel="canonical" href={url} />
-  <meta property="og:type" content="article" />
-  <meta property="og:title" content={paper.title} />
-  <meta property="og:description" content={paper.subtitle} />
-  <meta property="og:url" content={url} />
-  <meta name="twitter:card" content="summary" />
   <meta name="citation_title" content="{paper.title}: {paper.subtitle}" />
   <meta name="citation_author" content="Gazelka, Andrew" />
   <meta name="citation_publication_date" content="2026/12" />

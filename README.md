@@ -11,7 +11,10 @@ SvelteKit (Svelte 5, TypeScript) prerendered to static files with `adapter-stati
 2. Put its references in `src/lib/<slug>/refs.ts` (shape: `Ref` in `src/lib/components/ref.ts`).
 3. Write `src/routes/papers/<slug>/+page.svelte`, copying `silent-equilibrium`: it sets the refs context, then uses
    `H` (numbered headings), `Axiom`, `Prop`, `Objection`, `Cite k="key"` (hover card; `year` for "Penrose (1969)"),
-   `Toc` and `Nav`. Styles shared by all papers live in `src/routes/papers/paper.css`.
+   `Toc`, `Nav` and `Meta` (title, description, share image). Styles shared by all papers live in
+   `src/routes/papers/paper.css`.
+4. Run `bun run og` and commit `static/og/<slug>.jpg`. It renders the 1200×630 link-preview image from the
+   `/og/<slug>/` route (cover shader plus title, from `papers.ts`) in local Chrome. Rerun after retitling a paper.
 
 Build-time typesetting (`src/lib/paper-preprocess.ts`, only for files under `src/routes/papers/`):
 `$tex$` and `$$tex$$` become KaTeX HTML (no math JS shipped), and runs of capitals (ASI, METI) become `<abbr>` set in

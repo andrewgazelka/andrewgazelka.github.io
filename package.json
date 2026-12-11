@@ -5,13 +5,15 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "og": "bun scripts/og.ts"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/katex": "^0.16.8",
+    "playwright": "^1.66.0",
     "svelte": "^5.60.2",
     "typescript": "^7.1.1-rc",
     "vite": "^8.4.2"

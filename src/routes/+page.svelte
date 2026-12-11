@@ -1,12 +1,16 @@
 <script lang="ts">
   import { papers, formatDate } from '#lib/papers.ts';
   import Nav from '#lib/components/Nav.svelte';
+  import Meta from '#lib/components/Meta.svelte';
 </script>
 
-<svelte:head>
-  <title>Andrew Gazelka</title>
-  <meta name="description" content="Andrew Gazelka. Building ix in San Francisco." />
-</svelte:head>
+<Meta
+  title="Andrew Gazelka"
+  description="Andrew Gazelka. Do less, deeply. Building ix in San Francisco. Papers."
+  path="/"
+  image="/og/home.jpg"
+  imageAlt="Andrew Gazelka, over a rendered black hole lensing a starfield."
+/>
 
 <Nav />
 
