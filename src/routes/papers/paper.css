@@ -1,0 +1,458 @@
+/* Shared styles for every paper page. */
+
+html { scroll-padding-top: 4.75rem; }
+
+/* ---------- Cover ---------- */
+.cover {
+  position: relative;
+  min-height: clamp(560px, 84vh, 800px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(120% 90% at 70% 40%, #10121a 0%, #06070a 60%);
+  color: #f3efe6;
+}
+/* The shader draws its own dithered scrim; this CSS one is the fallback without WebGL. */
+.cover canvas.live ~ .cover-scrim { display: none; }
+.cover-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 6, 9, 0.86) 0%, rgba(5, 6, 9, 0.55) 34%, rgba(5, 6, 9, 0) 62%),
+    linear-gradient(0deg, rgba(5, 6, 9, 0.8) 0%, rgba(5, 6, 9, 0) 42%);
+}
+.cover-inner {
+  position: relative;
+  width: min(62rem, 100% - 3rem);
+  margin: 0 auto;
+  padding: 0 0 4.75rem;
+}
+.cover-inner > * { max-width: 34rem; }
+.cover-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  color: rgba(243, 239, 230, 0.62);
+  font-variant-numeric: lining-nums;
+  margin-bottom: 1.4rem;
+}
+.cover h1 {
+  font-size: clamp(2.7rem, 7vw, 4.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.028em;
+  margin: 0 0 1.1rem;
+  max-width: 12ch;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+}
+.cover-sub {
+  font-size: clamp(1.08rem, 2.2vw, 1.3rem);
+  font-style: italic;
+  line-height: 1.4;
+  color: rgba(243, 239, 230, 0.76);
+  margin: 0 0 2rem;
+}
+.cover-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+  max-width: none !important;
+}
+.authors { font-size: 0.95rem; color: rgba(243, 239, 230, 0.92); }
+.amp { font-style: italic; color: rgba(243, 239, 230, 0.55); padding: 0 0.1em; }
+.btn-cover {
+  background: #f3efe6;
+  color: #0b0b0c;
+  border-color: #f3efe6;
+}
+.btn-cover:hover { background: #fff; border-color: #fff; color: #000; }
+.btn-cover.ghost { background: rgba(255, 255, 255, 0.04); color: #f3efe6; border-color: rgba(243, 239, 230, 0.32); backdrop-filter: blur(6px); }
+.btn-cover.ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(243, 239, 230, 0.7); color: #fff; }
+@media (max-width: 859px) {
+  .cover { min-height: 640px; }
+  .cover-scrim {
+    background: linear-gradient(0deg, rgba(5, 6, 9, 0.94) 0%, rgba(5, 6, 9, 0.78) 42%, rgba(5, 6, 9, 0) 72%);
+  }
+  .cover-inner { padding-bottom: 3rem; }
+}
+@media (prefers-color-scheme: dark) {
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 5rem;
+    background: linear-gradient(0deg, var(--bg), transparent);
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+/* ---------- Layout ---------- */
+.paper-layout {
+  display: grid;
+  grid-template-columns: 1fr min(var(--measure), 100% - 3rem) 1fr;
+}
+.paper { grid-column: 2; min-width: 0; padding: 4.75rem 0 5rem; }
+.rail { display: none; }
+@media (min-width: 1320px) {
+  .rail { display: block; grid-column: 1; justify-self: end; width: 11rem; margin-right: 2.75rem; padding-top: 4.9rem; }
+}
+
+/* ---------- Contents ---------- */
+.toc {
+  position: sticky;
+  top: 4.75rem;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  font-variant-numeric: lining-nums;
+}
+.toc-label {
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  margin-bottom: 0.9rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a {
+  display: block;
+  padding: 0.32rem 0 0.32rem 0.85rem;
+  border-left: 1px solid var(--rule);
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.toc a:hover { color: var(--fg); }
+.toc li.within > a { color: var(--fg); }
+.toc li.active > a { color: var(--fg); border-left: 2px solid var(--accent); padding-left: calc(0.85rem - 1px); }
+.toc ol ol a { padding-left: 1.6rem; font-size: 0.95em; }
+.toc ol ol li.active > a { padding-left: calc(1.6rem - 1px); }
+.toc .n { display: inline-block; min-width: 1.4em; color: var(--muted); }
+.toc ol ol .n { min-width: 2em; }
+
+/* ---------- Text ---------- */
+.paper p, .paper li { hyphens: auto; -webkit-hyphens: auto; }
+@media (min-width: 640px) {
+  .paper > p, .argument p, .reply p, .critique, .abstract p { text-align: justify; }
+}
+.paper em { font-style: italic; }
+.paper .katex { font-size: 1.08em; text-transform: none; letter-spacing: normal; }
+.paper .katex-display { margin: 1.2em 0; }
+
+.abstract {
+  margin: 0 0 3.4rem;
+  padding: 0 0 2.6rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.96rem;
+  line-height: 1.62;
+}
+.abstract-label, .kicker {
+  font-size: 0.66rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  font-variant-numeric: lining-nums;
+  margin: 0 0 0.85rem;
+  line-height: 1.2;
+}
+.abstract p { margin: 0; }
+
+.lede::first-line { font-variant-caps: small-caps; letter-spacing: 0.025em; }
+
+.h { position: relative; }
+h2.h { font-size: 1.6rem; margin: 3.8rem 0 1.15rem; letter-spacing: -0.015em; }
+h3.h { font-size: 1.12rem; margin: 2.8rem 0 0.85rem; }
+.h .n { color: var(--accent); font-weight: 480; margin-right: 0.55em; font-variant-numeric: lining-nums; }
+.h .anchor {
+  position: absolute;
+  left: -1.35em;
+  top: 0.05em;
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.h:hover .anchor, .h .anchor:focus-visible { opacity: 0.75; }
+@media (max-width: 760px) { .h .anchor { display: none; } }
+
+.runin {
+  font-variant-caps: all-small-caps;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  margin-right: 0.4em;
+}
+.qed { float: right; margin-left: 1rem; color: var(--muted); font-size: 0.9em; }
+
+a.xref, .cite > a { color: var(--accent); text-decoration: none; }
+a.xref:hover, .cite > a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.paper :is(.xref, .cite) { font-variant-numeric: lining-nums; }
+
+/* ---------- Citations ---------- */
+.cite { position: relative; }
+.cite-card {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  z-index: 30;
+  width: min(23rem, 82vw);
+  padding: 0.8rem 1rem 0.85rem;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--rule-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.45), 0 2px 6px -2px rgba(0, 0, 0, 0.12);
+  font-size: 0.76rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.48;
+  text-align: left;
+  white-space: normal;
+  hyphens: manual;
+  font-variant-caps: normal;
+  letter-spacing: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 150ms ease, transform 150ms ease, visibility 150ms;
+}
+@media (hover: none) { .cite-card { display: none; } }
+@media (hover: hover) {
+  .cite:hover .cite-card, .cite:focus-within .cite-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ---------- Statements ---------- */
+.axioms {
+  display: grid;
+  gap: 1rem;
+  margin: 1.6rem 0 1rem;
+}
+@media (min-width: 720px) { .axioms { grid-template-columns: 1fr 1fr; } }
+.axiom {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem 1.35rem 1.3rem;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--tint), color-mix(in oklab, var(--tint) 40%, var(--bg)));
+  font-size: 0.86rem;
+  line-height: 1.56;
+}
+.axiom-n {
+  position: absolute;
+  right: 0.95rem;
+  top: 0.1rem;
+  font-size: 4.6rem;
+  font-weight: 250;
+  line-height: 1;
+  color: color-mix(in oklab, var(--fg) 7%, transparent);
+  font-variant-numeric: lining-nums;
+  pointer-events: none;
+}
+.axiom .kicker { margin-bottom: 0.45rem; }
+.stmt-title { font-size: 1.02rem; line-height: 1.3; margin: 0 0 0.65rem; letter-spacing: -0.005em; }
+.axiom p { margin: 0; hyphens: auto; }
+
+.prop { margin: 2.8rem 0 2.4rem; }
+.prop .kicker a { color: inherit; text-decoration: none; }
+.prop .stmt-title { font-size: 1.26rem; margin: 0 0 0.95rem; }
+.claim { font-style: italic; }
+.prop .claim {
+  font-size: 1.04rem;
+  line-height: 1.55;
+  margin: 0 0 1.35rem;
+  padding: 0.05rem 0 0.05rem 1.15rem;
+  border-left: 2px solid var(--accent);
+}
+
+.theorem {
+  position: relative;
+  margin: 3.2rem 0 2.6rem;
+  padding: 2.4rem 2rem 2.2rem;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px solid color-mix(in oklab, var(--accent) 28%, var(--rule));
+  background:
+    radial-gradient(90% 120% at 50% -10%, color-mix(in oklab, var(--accent) 13%, transparent) 0%, transparent 60%),
+    var(--tint);
+}
+.theorem-mark {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 1.1rem;
+  border-radius: 50%;
+  background: #050506;
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--accent) 80%, transparent),
+    0 0 0 5px color-mix(in oklab, var(--accent) 14%, transparent),
+    0 0 26px 4px color-mix(in oklab, var(--accent) 30%, transparent);
+}
+.theorem .kicker { margin-bottom: 0.35rem; }
+.theorem-title { font-size: 1.7rem; margin: 0 0 1.05rem; letter-spacing: -0.02em; }
+.theorem .claim { font-size: 1.06rem; line-height: 1.58; max-width: 33rem; margin: 0 auto; text-wrap: balance; hyphens: manual; }
+
+.objection { margin-bottom: 0.4rem; }
+.critique {
+  margin: 0 0 1.05rem;
+  padding: 0.95rem 1.15rem 1rem;
+  border-radius: 12px;
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  font-size: 0.92rem;
+  line-height: 1.56;
+  color: color-mix(in oklab, var(--fg) 86%, var(--bg));
+}
+
+.three { list-style: none; padding: 0; margin: 0 0 1.6rem; counter-reset: t; }
+.three li { counter-increment: t; position: relative; padding-left: 2.3rem; margin-bottom: 0.55rem; }
+.three li::before {
+  content: "(" counter(t) ")";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-variant-numeric: lining-nums;
+}
+
+.coda {
+  font-size: 1.16rem;
+  font-style: italic;
+  line-height: 1.52;
+  text-align: center !important;
+  max-width: 31rem;
+  margin: 2.6rem auto 0;
+  text-wrap: balance;
+  hyphens: manual;
+}
+.coda::before {
+  content: "⁂";
+  display: block;
+  font-style: normal;
+  color: var(--accent);
+  margin-bottom: 1.2rem;
+  font-size: 1.1rem;
+}
+
+/* ---------- Figures & tables ---------- */
+figure { margin: 2.6rem 0; }
+figure > table, .map { margin: 0; }
+figcaption { margin-top: 1rem; font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
+.fig-label { font-weight: 650; color: var(--fg); margin-right: 0.2em; }
+figure:has(table) { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+thead th {
+  text-align: left;
+  vertical-align: bottom;
+  font-size: 0.64rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  padding: 0 0.9rem 0.65rem 0;
+  border-bottom: 1px solid var(--fg);
+}
+td, tbody th { padding: 0.78rem 0.9rem 0.78rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
+th.num, td.num { text-align: right; white-space: nowrap; }
+:is(td, th):first-child { padding-left: 0.7rem; }
+
+.yields tr.hl { background: color-mix(in oklab, var(--accent) 8%, transparent); }
+.yields tr.hl td { font-weight: 650; }
+.bar {
+  display: block;
+  width: 100%;
+  max-width: 10rem;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 2px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.bar > span { display: block; height: 100%; border-radius: 2px; background: var(--muted); }
+.bar > span.hair { opacity: 0.6; }
+.yields tr.hl .bar > span { background: var(--accent); }
+
+.matrix tbody th { font-weight: 650; }
+.matrix td, .matrix tbody th { padding: 0.85rem 0.8rem; }
+.matrix td.bad { color: var(--bad); background: color-mix(in oklab, var(--bad) 9%, transparent); }
+.matrix td.good { color: var(--good); }
+.matrix tr.dominant > * { background: color-mix(in oklab, var(--good) 8%, transparent); }
+.matrix tr.dominant td { font-weight: 600; }
+
+/* ---------- References & cite ---------- */
+.refs { list-style: none; padding: 0; margin: 0; font-size: 0.8rem; line-height: 1.5; }
+.refs li { padding-left: 1.6rem; text-indent: -1.6rem; margin-bottom: 0.6rem; text-align: left; hyphens: manual; }
+
+.cite-box pre {
+  margin: 0;
+  padding: 1.1rem 1.3rem;
+  overflow-x: auto;
+  font-family: var(--font);
+  font-size: 0.76rem;
+  line-height: 1.6;
+  font-variant-numeric: lining-nums tabular-nums;
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+.cite-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; }
+
+.paper-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4.5rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.84rem;
+}
+.paper-foot a { color: var(--muted); text-decoration: none; }
+.paper-foot a:hover { color: var(--fg); }
+
+/* Briefly mark the target of an in-page link. */
+:is(.stmt, .theorem, figure, .refs li, .h):target {
+  animation: target-flash 2.4s ease-out;
+  border-radius: 12px;
+}
+@keyframes target-flash {
+  0%, 20% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 26%, transparent); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #444; --tint: #f5f5f5; --rule: #ccc; --rule-strong: #999; --accent: #000; }
+  html { font-size: 10.5pt; background: #fff; color: #000; }
+  .cover { min-height: 0; display: block; background: none; color: #000; padding: 0 0 1.5rem; }
+  .cover canvas, .cover-scrim, .cover .btn, .rail,
+  .cite-card, .cite-actions, .paper-foot, .h .anchor, .cover::after { display: none !important; }
+  .cover-inner { width: auto; padding: 0; }
+  .cover h1 { text-shadow: none; font-size: 24pt; }
+  .cover-kicker, .cover-kicker a, .cover-sub, .authors, .amp { color: #000; }
+  .paper-layout { display: block; }
+  .paper { padding: 0; }
+  a { text-decoration: none; }
+  .axiom, .prop .claim, .theorem, figure, .critique { break-inside: avoid; }
+  .h { break-after: avoid; }
+}

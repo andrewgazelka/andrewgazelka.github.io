@@ -11,11 +11,16 @@
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/katex": "^0.16.8",
     "svelte": "^5.60.2",
     "typescript": "^7.1.1-rc",
     "vite": "^8.4.2"
   },
   "imports": {
     "#lib/*": "./src/lib/*"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "katex": "^0.19.1"
   }
 }
